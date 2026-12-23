@@ -14,12 +14,34 @@
 
 아침 알림은 아직 설정 화면만 있고, 웹 버전에서는 실제 알림이 오지 않아요.
 
-## 실행하기
+## 로컬에서 실행하기
 
-설치나 빌드 없이 `index.html`을 브라우저에서 열면 돼요.
+Node.js 20 이상이 필요해요. 외부 패키지를 쓰지 않아서 `npm install`은 하지 않아도 돼요.
 
-## 만든 방식
+```bash
+npm run dev
+```
 
-- 프레임워크 없이 HTML, CSS, JavaScript로 만든 파일 하나짜리 앱이에요.
-- 글꼴은 Pretendard와 IBM Plex Mono를 CDN에서 불러와요.
-- 기기에서 '동작 줄이기'를 켜면 배경 움직임을 멈춰요.
+http://localhost:4323 에서 열려요.
+
+## 폴더 구조
+
+```
+public/
+  index.html             화면 뼈대
+  styles.css             스타일
+  app.js                 화면 전환, 보관함, 설정, 배경 움직임
+  quotes.js              구절 30개
+  sw.js                  오프라인에서도 열리게 하는 서비스 워커
+  manifest.webmanifest   홈 화면 앱 설정
+  icons/                 앱 아이콘
+server.mjs               로컬 개발 서버
+vercel.json              Vercel 배포 설정
+```
+
+## 기술 구성
+
+- **화면**: 프레임워크 없는 HTML, CSS, JavaScript
+- **글꼴**: Pretendard, IBM Plex Mono (CDN)
+- **배포**: Vercel용 설정 포함
+- **접근성**: 기기에서 '동작 줄이기'를 켜면 배경 움직임을 멈춰요.
