@@ -100,6 +100,7 @@ document.addEventListener('click', e => {
 });
 addEventListener('hashchange', show);
 show();
+requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('ready')));
 
 // 빛 덩어리 세 개가 각자 다른 속도로 떠다닌다
 const paths = [[120, 160, .30, .22, 0, 1.3], [160, 110, .24, .35, 2, .7], [150, 180, .19, .28, 4, 2.1]];

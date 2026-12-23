@@ -1,6 +1,9 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden}
-body{word-break:keep-all;font-family:Pretendard,-apple-system,sans-serif;background:var(--base);color:var(--ink);-webkit-font-smoothing:antialiased;transition:background .4s}
+body{word-break:keep-all;font-family:Pretendard,-apple-system,sans-serif;background:var(--base);color:var(--ink);-webkit-font-smoothing:antialiased}
+/* 처음 열 때 흰 화면이 번쩍이지 않게, 첫 화면을 그린 뒤부터 배경을 서서히 바꿔요 */
+:root{--base:#0d0d11}
+html.ready body{transition:background .4s}
 body.night{--ink:#f4f2ee;--sub:#c9c6c0;--faint:rgba(255,255,255,.14);--line:rgba(255,255,255,.3);--glass:rgba(255,255,255,.07);--glassb:rgba(255,255,255,.18);--chip:rgba(255,255,255,.06);--acc:#fff;--onacc:#141416}
 body.dawn{--ink:#1b1b1d;--sub:#55555b;--faint:rgba(20,20,22,.12);--line:#fff;--glass:rgba(255,255,255,.32);--glassb:rgba(255,255,255,.75);--chip:rgba(255,255,255,.4);--acc:#1b1b1d;--onacc:#fff}
 .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;letter-spacing:.04em}
@@ -38,4 +41,4 @@ nav{flex:none;display:flex;justify-content:space-around;border-top:1px solid var
 .tab{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;min-height:44px;color:var(--sub);font-size:10.5px}
 .tab[aria-current=page]{color:var(--ink)}
 .tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-@media (prefers-reduced-motion:reduce){body,.sw,.sw span,.toast{transition:none}}
+@media (prefers-reduced-motion:reduce){html.ready body,.sw,.sw span,.toast{transition:none}}
