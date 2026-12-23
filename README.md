@@ -22,7 +22,7 @@ Node.js 20 이상이 필요해요. 외부 패키지를 쓰지 않아서 `npm ins
 npm run dev
 ```
 
-http://localhost:4323 에서 열려요.
+실행한 컴퓨터의 브라우저에서 `localhost:4323`으로 열 수 있어요.
 
 ## 폴더 구조
 
