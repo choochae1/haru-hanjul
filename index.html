@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>하루 한 줄</title>
+<meta name="claude:search" content="매일 아침 불교 경전과 논어·도덕경 같은 동양 고전의 한 구절을 보여 주는 모바일 웹 앱. 흐린 빛이 천천히 움직이는 그라디언트 배경 위 유리 카드에 오늘의 구절과 출처, 짧은 풀이가 뜬다. 보관함과 새벽/밤 테마 설정이 있다. 하루 한 구절, 오늘의 명언, 아침 글귀 앱.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="하루 한 줄">
+<meta name="theme-color" content="#0d0d11">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{word-break:keep-all;font-family:Pretendard,-apple-system,sans-serif;background:var(--base);color:var(--ink);-webkit-font-smoothing:antialiased;transition:background .4s}
+body.night{--ink:#f4f2ee;--sub:#c9c6c0;--faint:rgba(255,255,255,.14);--line:rgba(255,255,255,.3);--glass:rgba(255,255,255,.07);--glassb:rgba(255,255,255,.18);--chip:rgba(255,255,255,.06);--acc:#fff;--onacc:#141416}
+body.dawn{--ink:#1b1b1d;--sub:#55555b;--faint:rgba(20,20,22,.12);--line:#fff;--glass:rgba(255,255,255,.32);--glassb:rgba(255,255,255,.75);--chip:rgba(255,255,255,.4);--acc:#1b1b1d;--onacc:#fff}
+.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;letter-spacing:.04em}
+#sky{position:fixed;inset:-80px;z-index:0;filter:blur(40px);pointer-events:none}
+#sky i{position:absolute;border-radius:50%;will-change:transform}
+#app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+main{flex:1;overflow-y:auto;padding:28px 20px 20px;display:flex;flex-direction:column;gap:16px}
+.glass{border-radius:28px;background:var(--glass);border:1px solid var(--glassb);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.head{display:flex;align-items:center;justify-content:space-between;padding:0 8px;font-size:13px}
+.dots{display:inline-flex;gap:6px;margin-left:10px;vertical-align:middle}.dots b{width:8px;height:8px;border-radius:50%}
+.card{border-radius:44px;padding:40px 28px;display:flex;flex-direction:column;gap:26px}
+.tag{font-size:11px;color:var(--sub);letter-spacing:.08em}
+.quote{margin:0;font-weight:300;font-size:clamp(21px,6.2vw,28px);word-break:keep-all;line-height:1.45;letter-spacing:-.02em;white-space:pre-line}
+hr{border:0;height:1px;background:var(--faint);margin:0}
+.src{font-size:12px;color:var(--sub);margin:0 0 8px}.note{font-size:13px;line-height:1.65;color:var(--sub);margin:0;white-space:pre-line}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button{font:inherit;color:inherit;cursor:pointer}
+.pill{height:46px;padding:0 20px;border-radius:23px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-size:14px}
+.pill[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.pill:focus-visible,.tab:focus-visible,.sw:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.title{padding:8px 8px 4px}.title small{font-size:12px;color:var(--sub)}.title h1{margin:4px 0 0;font-size:28px;font-weight:400;letter-spacing:-.02em}
+.box{padding:4px 20px}.line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
+.line+.line{border-top:1px solid var(--faint)}
+.lbl{font-size:16px;font-weight:500}.desc{font-size:13px;color:var(--sub);margin-top:4px;line-height:1.5}
+.sw{flex:none;width:52px;height:32px;border-radius:16px;border:0;padding:3px;background:rgba(127,127,127,.35);display:flex;transition:background .2s}
+.sw span{width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw[aria-checked=true]{background:var(--c0)}.sw[aria-checked=true] span{transform:translateX(20px)}
+.seg{display:flex;gap:6px}.seg .pill{height:40px;padding:0 18px}
+.times{display:flex;gap:8px;padding-bottom:16px}.times .pill{flex:1}
+.dim{opacity:.4}
+.saved{padding:20px;display:flex;flex-direction:column;gap:10px}.saved p{margin:0;font-weight:300;font-size:18px;line-height:1.5;white-space:pre-line}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--acc);color:var(--onacc);padding:10px 16px;border-radius:20px;font-size:14px;z-index:5;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+nav{flex:none;display:flex;justify-content:space-around;border-top:1px solid var(--faint);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.tab{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;min-height:44px;color:var(--sub);font-size:10.5px}
+.tab[aria-current=page]{color:var(--ink)}
+.tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){body,.sw,.sw span,.toast{transition:none}}
+</style>
+</head>
+<body class="night">
+<div id="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="app">
+  <main id="view"></main>
+  <nav aria-label="탭">
+    <button class="tab mono" data-v="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>오늘</button>
+    <button class="tab mono" data-v="saved"><svg viewBox="0 0 24 24"><path d="M12 20c-4 0-8-3-8-7 2 0 4 1 5 2-1-3 0-7 3-10 3 3 4 7 3 10 1-1 3-2 5-2 0 4-4 7-8 7z"/></svg>보관함</button>
+    <button class="tab mono" data-v="settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>설정</button>
+  </nav>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const Q = [{"id": "dhp-25", "body": "부지런히 애쓰는 사람은\n홍수도 휩쓸지 못할 섬을 만듭니다.", "note": "오늘 하는 작은 노력이 쌓여\n흔들리지 않는 내가 됩니다.", "tag": "정진", "source": "법구경 25", "label": "DHAMMAPADA 25", "kind": "buddhist"}, {"id": "linji-zhu", "body": "어디서든 주인이 되면\n서 있는 곳이 모두 참입니다.", "note": "어떤 자리든 내가 주인이 되는 순간\n그곳이 나의 무대가 됩니다.", "tag": "용기", "source": "임제록", "label": "LINJI LU", "kind": "buddhist"}, {"id": "dhp-160", "body": "나를 다스리는 것은 나 자신.\n누가 대신해 줄 수 있을까요.", "note": "오늘의 나를 움직일 사람은\n결국 나 하나입니다.", "tag": "고요", "source": "법구경 160", "label": "DHAMMAPADA 160", "kind": "buddhist"}, {"id": "dhp-122", "body": "작은 선이라고 가벼이 여기지 마세요.\n물방울이 모여 항아리를 채웁니다.", "note": "오늘 하나만 잘해도 충분합니다.\n그 하나가 쌓여 갑니다.", "tag": "희망", "source": "법구경 122", "label": "DHAMMAPADA 122", "kind": "buddhist"}, {"id": "dn-16", "body": "모든 것은 변해 갑니다.\n게으르지 말고 정진하세요.", "note": "부처가 남긴 마지막 말.\n변하니까, 오늘 시작할 수 있습니다.", "tag": "시작", "source": "대반열반경", "label": "MAHAPARINIBBANA", "kind": "buddhist"}, {"id": "dhp-1", "body": "모든 일은 마음이 앞서 갑니다.\n마음이 주인이고, 마음이 만듭니다.", "note": "오늘 어떤 마음으로 시작하느냐가\n오늘 하루를 만듭니다.", "tag": "고요", "source": "법구경 1", "label": "DHAMMAPADA 1", "kind": "buddhist"}, {"id": "dhp-103", "body": "전쟁터에서 백만 명을 이기는 것보다\n나 하나를 이기는 것이 더 큰 승리입니다.", "note": "오늘 이길 상대는 딱 하나,\n미루고 싶은 나입니다.", "tag": "용기", "source": "법구경 103", "label": "DHAMMAPADA 103", "kind": "buddhist"}, {"id": "dhp-21", "body": "깨어 애쓰는 것은 죽지 않는 길,\n게으름은 죽음의 길입니다.", "note": "깨어 있는 하루는\n그만큼 살아 있는 하루입니다.", "tag": "정진", "source": "법구경 21", "label": "DHAMMAPADA 21", "kind": "buddhist"}, {"id": "dhp-80", "body": "목수가 나무를 다듬듯\n지혜로운 사람은 자신을 다듬습니다.", "note": "오늘 한 군데만 다듬어도\n어제보다 나은 내가 됩니다.", "tag": "정진", "source": "법구경 80", "label": "DHAMMAPADA 80", "kind": "buddhist"}, {"id": "dhp-276", "body": "애쓰는 것은 당신의 몫입니다.\n깨달은 이는 길을 가리킬 뿐입니다.", "note": "길은 이미 보입니다.\n걷는 건 오늘의 내 몫입니다.", "tag": "시작", "source": "법구경 276", "label": "DHAMMAPADA 276", "kind": "buddhist"}, {"id": "dhp-112", "body": "게으르게 백 년을 사는 것보다\n힘써 애쓰는 하루가 낫습니다.", "note": "긴 계획보다\n제대로 산 오늘 하루가 먼저입니다.", "tag": "시작", "source": "법구경 112", "label": "DHAMMAPADA 112", "kind": "buddhist"}, {"id": "snp-1-3", "body": "무소의 뿔처럼\n혼자서 묵묵히 가세요.", "note": "남의 속도에 흔들리지 말고\n내 걸음으로 갑니다.", "tag": "용기", "source": "숫타니파타 1.3", "label": "SUTTA NIPATA 1.3", "kind": "buddhist"}, {"id": "mn-131", "body": "지나간 것을 좇지 말고 오지 않은 것을 바라지 마세요.\n오늘 할 일에 힘을 쏟으세요.", "note": "어제도 내일도 아닌\n지금 이 하루에 집중합니다.", "tag": "고요", "source": "중부 131 일야현자경", "label": "MAJJHIMA 131", "kind": "buddhist"}, {"id": "dhp-239", "body": "대장장이가 은의 녹을 조금씩 벗겨 내듯\n지혜로운 사람은 하루하루 자신을 닦습니다.", "note": "한 번에 바뀌지 않아도 괜찮습니다.\n조금씩이면 충분합니다.", "tag": "정진", "source": "법구경 239", "label": "DHAMMAPADA 239", "kind": "buddhist"}, {"id": "analects-6-20", "body": "아는 사람은 좋아하는 사람만 못하고\n좋아하는 사람은 즐기는 사람만 못합니다.", "note": "오늘 할 일을 즐길 수 있다면\n그게 가장 멀리 가는 힘입니다.", "tag": "희망", "source": "논어 옹야 20", "label": "ANALECTS 6.20", "kind": "classic"}, {"id": "daodejing-64", "body": "천 리 길도\n발밑에서 시작됩니다.", "note": "오늘 내딛는 한 걸음이\n가장 중요한 걸음입니다.", "tag": "시작", "source": "도덕경 64장", "label": "DAODEJING 64", "kind": "classic"}, {"id": "analects-9-19", "body": "산을 쌓다 한 삼태기가 모자라 멈추어도\n멈춘 것은 나입니다.", "note": "끝까지 가는 것도, 멈추는 것도\n내가 정합니다.", "tag": "정진", "source": "논어 자한 19", "label": "ANALECTS 9.19", "kind": "classic"}, {"id": "mencius-6b-15", "body": "하늘이 큰일을 맡기려 할 때는\n먼저 마음을 단련시킵니다.", "note": "지금의 어려움은\n더 큰 나를 위한 준비입니다.", "tag": "용기", "source": "맹자 고자 하", "label": "MENCIUS 6B.15", "kind": "classic"}, {"id": "zhuangzi-1", "body": "물이 깊이 고이지 않으면\n큰 배를 띄울 힘이 없습니다.", "note": "조용히 쌓아 둔 하루하루가\n언젠가 큰 배를 띄웁니다.", "tag": "정진", "source": "장자 소요유", "label": "ZHUANGZI 1", "kind": "classic"}, {"id": "daodejing-33", "body": "남을 이기는 사람은 힘이 있고\n나를 이기는 사람은 강합니다.", "note": "오늘 이겨야 할 상대는\n어제의 나 하나입니다.", "tag": "고요", "source": "도덕경 33장", "label": "DAODEJING 33", "kind": "classic"}, {"id": "analects-1-1", "body": "배우고 때때로 익히면\n이 또한 기쁘지 않겠습니까.", "note": "오늘 하나 배우고 한 번 더 해 보는 것,\n그게 하루의 기쁨입니다.", "tag": "희망", "source": "논어 학이 1", "label": "ANALECTS 1.1", "kind": "classic"}, {"id": "analects-15-30", "body": "잘못하고도 고치지 않는 것,\n그것이 진짜 잘못입니다.", "note": "어제의 실수는 괜찮습니다.\n오늘 고치면 됩니다.", "tag": "용기", "source": "논어 위령공 30", "label": "ANALECTS 15.30", "kind": "classic"}, {"id": "analects-9-28", "body": "날이 추워진 뒤에야\n소나무가 늦게 시든다는 걸 압니다.", "note": "힘든 날에 버티는 힘이\n진짜 나를 보여 줍니다.", "tag": "용기", "source": "논어 자한 28", "label": "ANALECTS 9.28", "kind": "classic"}, {"id": "mencius-4a-4", "body": "일이 뜻대로 되지 않을 때는\n모두 나에게서 답을 찾습니다.", "note": "남을 탓하기 전에\n내가 바꿀 수 있는 하나를 찾습니다.", "tag": "고요", "source": "맹자 이루 상", "label": "MENCIUS 4A.4", "kind": "classic"}, {"id": "daodejing-8", "body": "가장 좋은 것은 물과 같습니다.\n다투지 않고 모든 것을 이롭게 합니다.", "note": "부드럽게, 그러나 멈추지 않고\n오늘을 흘러갑니다.", "tag": "고요", "source": "도덕경 8장", "label": "DAODEJING 8", "kind": "classic"}, {"id": "daodejing-63", "body": "세상의 어려운 일은\n반드시 쉬운 데서 시작됩니다.", "note": "큰일이 막막하다면\n가장 쉬운 한 조각부터 시작합니다.", "tag": "시작", "source": "도덕경 63장", "label": "DAODEJING 63", "kind": "classic"}, {"id": "zhongyong-20", "body": "남이 한 번에 해내면 나는 백 번 하고\n남이 열 번에 해내면 나는 천 번 합니다.", "note": "느려도 괜찮습니다.\n횟수가 결국 실력이 됩니다.", "tag": "정진", "source": "중용 20장", "label": "ZHONGYONG 20", "kind": "classic"}, {"id": "daxue-2", "body": "진실로 하루를 새롭게 하려거든\n날마다 새롭게, 또 새롭게.", "note": "오늘은 어제와 다른\n새 하루입니다.", "tag": "시작", "source": "대학 전 2장", "label": "DAXUE 2", "kind": "classic"}, {"id": "analects-4-25", "body": "덕이 있는 사람은 외롭지 않습니다.\n반드시 이웃이 있습니다.", "note": "바르게 사는 하루는\n결국 좋은 사람들을 불러옵니다.", "tag": "희망", "source": "논어 이인 25", "label": "ANALECTS 4.25", "kind": "classic"}, {"id": "analects-2-17", "body": "아는 것은 안다 하고 모르는 것은 모른다 하는 것,\n그것이 아는 것입니다.", "note": "모른다고 말하는 용기가\n배움의 시작입니다.", "tag": "고요", "source": "논어 위정 17", "label": "ANALECTS 2.17", "kind": "classic"}];
+const DAILY = (() => { const b = Q.filter(q => q.kind === 'buddhist'), c = Q.filter(q => q.kind === 'classic'), o = []; for (let i = 0; i < Math.max(b.length, c.length); i++) { if (b[i]) o.push(b[i]); if (c[i]) o.push(c[i]); } return o; })();
+const PAL = {
+  '정진':{c:['#fda085','#f6d365','#a6c1ee'],dawn:'#f1ece8',night:'#0d0d11'},
+  '용기':{c:['#f83600','#f9d423','#fa709a'],dawn:'#f5e8e0',night:'#100c0b'},
+  '고요':{c:['#84fab0','#8fd3f4','#b490ca'],dawn:'#e7f0f1',night:'#0a0f12'},
+  '희망':{c:['#a18cd1','#fbc2eb','#ffe29f'],dawn:'#efe9f3',night:'#0e0c14'},
+  '시작':{c:['#a981bb','#ffc8a9','#3b41c5'],dawn:'#ebe7f1',night:'#0b0b16',dawnC3:'#b9bdf5'}
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const today = () => {
+  const d = new Date();
+  const day = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const i = Math.round((day - new Date(2026, 0, 1).getTime()) / 864e5);
+  const n = DAILY.length;
+  return { q: DAILY[((i % n) + n) % n], date: `${String(d.getMonth()+1).padStart(2,'0')}. ${String(d.getDate()).padStart(2,'0')}` };
+};
+
+let st = { theme: 'night', saved: [], notifyOn: true, hour: 8 };
+try { Object.assign(st, JSON.parse(localStorage.getItem('haru') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('haru', JSON.stringify(st)); } catch (e) {} };
+
+const $ = id => document.getElementById(id);
+let toastT;
+const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); };
+
+function paint() {
+  const { q } = today();
+  const p = PAL[q.tag];
+  const c = st.theme === 'dawn' ? [p.c[0], p.c[1], p.dawnC3 || p.c[2]] : p.c;
+  const base = st.theme === 'dawn' ? p.dawn : p.night;
+  document.body.className = st.theme;
+  document.body.style.setProperty('--base', base);
+  document.body.style.setProperty('--c0', p.c[0]);
+  document.querySelector('meta[name=theme-color]').content = base;
+  const sizes = [[440, 350, 660], [380, 140, 730], [360, 340, 240]];
+  [...$('sky').children].forEach((b, i) => {
+    const [s, x, y] = sizes[i];
+    Object.assign(b.style, { width: s + 'px', height: s + 'px', left: `calc(${x / 390 * 100}% + 80px - ${s / 2}px)`, top: `calc(${y / 844 * 100}% + 80px - ${s / 2}px)`, background: `radial-gradient(circle, ${c[i]} 0%, transparent 68%)` });
+  });
+  return c;
+}
+
+const views = {
+  today() {
+    const { q, date } = today();
+    const c = paint();
+    const on = st.saved.includes(q.id);
+    return `<div class="head"><span>TODAY'S WORD</span><span class="mono">${date}</span></div>
+    <div style="flex:1;display:flex;align-items:center"><article class="glass card" style="width:100%">
+      <div class="tag mono">${esc(q.tag)} · ${esc(q.label)}</div>
+      <h1 class="quote">${esc(q.body)}</h1><hr>
+      <div><p class="src">${esc(q.source)}</p><p class="note">${esc(q.note)}</p></div>
+    </article></div>
+    <div class="row"><button class="pill" id="keep" aria-pressed="${on}">${on ? '보관함에 담김' : '보관'}</button><button class="pill" id="copy">글귀 복사</button></div>`;
+  },
+  saved() {
+    paint();
+    const list = Q.filter(q => st.saved.includes(q.id));
+    return `<div class="title"><small class="mono">SAVED</small><h1>보관함</h1></div>` +
+      (list.length ? list.map(q => `<div class="glass saved"><p>${esc(q.body)}</p><span class="desc">${esc(q.source)} · ${esc(q.tag)}</span></div>`).join('')
+        : `<div class="glass saved"><span class="desc" style="font-size:15px">아직 담은 구절이 없어요.<br>오늘 화면에서 ‘보관’을 눌러 보세요.</span></div>`);
+  },
+  settings() {
+    paint();
+    const { q } = today();
+    return `<div class="title"><small class="mono">SETTINGS</small><h1>설정</h1></div>
+    <div class="glass box">
+      <div class="line"><div><div class="lbl" id="al">아침 알림</div><div class="desc">매일 그날의 구절을 알림으로 받아요</div></div>
+        <button class="sw" id="sw" role="switch" aria-checked="${st.notifyOn}" aria-labelledby="al"><span></span></button></div>
+      <div class="${st.notifyOn ? '' : 'dim'}"><div class="lbl" style="padding-top:16px">알림 시각</div>
+        <div class="times" style="padding-top:12px">${[7, 8, 9].map(h => `<button class="pill mono" data-h="${h}" aria-pressed="${st.hour === h}" ${st.notifyOn ? '' : 'disabled'}>${String(h).padStart(2, '0')}:00</button>`).join('')}</div></div>
+    </div>
+    <p class="desc" style="padding:0 8px;margin:0">웹 링크 버전에서는 알림을 보낼 수 없어요. 설정만 저장되고, 실제 알림은 앱을 설치하면 와요.</p>
+    <div class="glass box"><div class="line"><div class="lbl">테마</div>
+      <div class="seg"><button class="pill" data-t="dawn" aria-pressed="${st.theme === 'dawn'}">새벽</button><button class="pill" data-t="night" aria-pressed="${st.theme === 'night'}">밤</button></div></div></div>
+    <div class="glass box"><div class="line"><div><div class="lbl">홈 화면에 추가하기</div><div class="desc">Safari 아래 공유 버튼 → ‘홈 화면에 추가’를 누르면 앱처럼 열 수 있어요.</div></div></div></div>
+    <p class="desc mono" style="padding:0 8px;margin:0">오늘 · ${esc(q.source)}</p>`;
+  }
+};
+
+function show() {
+  const v = (location.hash.slice(1) in views) ? location.hash.slice(1) : 'today';
+  $('view').innerHTML = views[v]();
+  $('view').scrollTop = 0;
+  document.querySelectorAll('.tab').forEach(t => t.dataset.v === v ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current'));
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.classList.contains('tab')) { location.hash = t.dataset.v === 'today' ? '' : t.dataset.v; if (t.dataset.v === 'today') show(); return; }
+  const { q } = today();
+  if (t.id === 'keep') { st.saved = st.saved.includes(q.id) ? st.saved.filter(x => x !== q.id) : [...st.saved, q.id]; save(); show(); toast(st.saved.includes(q.id) ? '보관함에 담았어요' : '보관함에서 뺐어요'); }
+  else if (t.id === 'copy') { navigator.clipboard.writeText(`${q.body.replace(/\n/g, ' ')}\n— ${q.source}\n\n하루 한 줄`).then(() => toast('글귀를 복사했어요'), () => toast('복사하지 못했어요')); }
+  else if (t.id === 'sw') { st.notifyOn = !st.notifyOn; save(); show(); }
+  else if (t.dataset.h) { st.hour = +t.dataset.h; save(); show(); }
+  else if (t.dataset.t) { st.theme = t.dataset.t; save(); show(); }
+});
+addEventListener('hashchange', show);
+show();
+
+// 빛 덩어리 세 개가 각자 다른 속도로 떠다닌다
+const paths = [[120, 160, .30, .22, 0, 1.3], [160, 110, .24, .35, 2, .7], [150, 180, .19, .28, 4, 2.1]];
+const mq = matchMedia('(prefers-reduced-motion: reduce)');
+let raf = 0; const t0 = performance.now();
+const tick = now => {
+  const t = (now - t0) / 1000 * 1.8;
+  [...$('sky').children].forEach((b, i) => {
+    const [ax, ay, wx, wy, ph, ps] = paths[i];
+    b.style.transform = `translate(${(ax * Math.sin(t * wx + ph)).toFixed(1)}px,${(ay * Math.sin(t * wy + ph * 1.7)).toFixed(1)}px) scale(${(1 + .12 * Math.sin(t * .17 + ps)).toFixed(3)})`;
+  });
+  $('sky').style.filter = `blur(40px) hue-rotate(${(20 * Math.sin(t * .12)).toFixed(1)}deg)`;
+  raf = requestAnimationFrame(tick);
+};
+const motion = () => { cancelAnimationFrame(raf); if (!mq.matches) raf = requestAnimationFrame(tick); };
+mq.addEventListener('change', motion); motion();
+
+// 자정이 지나면 새 구절로
+let last = today().q.id;
+setInterval(() => { if (today().q.id !== last) { last = today().q.id; show(); } }, 60000);
+}
+</script>
+</body>
+</html>
