@@ -122,4 +122,4 @@ mq.addEventListener('change', motion); motion();
 let last = today().q.id;
 setInterval(() => { if (today().q.id !== last) { last = today().q.id; show(); } }, 60000);
 
-if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));

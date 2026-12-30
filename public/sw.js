@@ -1,6 +1,6 @@
 // 화면 파일을 저장해 두고, 네트워크가 안 되면 저장본으로 열어요.
-const CACHE = 'haru-shell-v1';
-const SHELL = ['/', '/styles.css', '/app.js', '/quotes.js', '/manifest.webmanifest', '/icons/icon-192.png'];
+const CACHE = 'haru-shell-v2';
+const SHELL = ['./', './styles.css', './app.js', './quotes.js', './manifest.webmanifest', './icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -23,6 +23,6 @@ self.addEventListener('fetch', (e) => {
         }
         return r;
       })
-      .catch(() => caches.match(e.request).then((r) => r || (e.request.mode === 'navigate' ? caches.match('/') : Response.error()))),
+      .catch(() => caches.match(e.request).then((r) => r || (e.request.mode === 'navigate' ? caches.match('./') : Response.error()))),
   );
 });

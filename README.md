@@ -2,6 +2,8 @@
 
 매일 불교 경전과 동양 고전의 한 구절을 보여주는 모바일 웹앱이에요.
 
+🔗 **[웹에서 체험하기](https://choochae1.github.io/haru-hanjul/)**
+
 ## 주요 기능
 
 - **오늘의 구절**: 날짜에 따라 하루 한 구절을 출처, 짧은 풀이와 함께 보여줘요. 자정이 지나면 다음 구절로 바뀌어요.
@@ -43,5 +45,5 @@ vercel.json              Vercel 배포 설정
 
 - **화면**: 프레임워크 없는 HTML, CSS, JavaScript
 - **글꼴**: Pretendard, IBM Plex Mono (CDN)
-- **배포**: Vercel용 설정 포함
+- **배포**: GitHub Pages (`gh-pages` 브랜치에 `public/` 내용을 올려요), Vercel용 설정 포함
 - **접근성**: 기기에서 '동작 줄이기'를 켜면 배경 움직임을 멈춰요.
